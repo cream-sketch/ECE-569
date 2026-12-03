@@ -1,60 +1,9 @@
-@article{gidney2021stim,
-  author  = {Craig Gidney},
-  title   = {Stim: a fast stabilizer circuit simulator},
-  journal = {Quantum},
-  volume  = {5},
-  pages   = {497},
-  year    = {2021},
-  doi     = {10.22331/q-2021-07-06-497}
-}
-
-@misc{lightstim,
-  author       = {{QuTone}},
-  title        = {LightStim: A QEC Evaluator Built on Stim},
-  howpublished = {\url{https://github.com/QuTone/LightStim}},
-  note         = {GitHub repository}
-}
-
-@article{yoganathan2019quantum,
-  author  = {Mithuna Yoganathan and Richard Jozsa and Sergii Strelchuk},
-  title   = {Quantum advantage of unitary Clifford circuits with magic state inputs},
-  journal = {Proceedings of the Royal Society A},
-  volume  = {475},
-  number  = {2225},
-  pages   = {20180427},
-  year    = {2019},
-  doi     = {10.1098/rspa.2018.0427}
-}
-
-@article{peres2025reducing,
-  author  = {F. C. R. Peres and Ernesto F. Galv{\~a}o},
-  title   = {Reducing Depth and Measurement Weights in Pauli-based Computation},
-  journal = {Physical Review A},
-  volume  = {112},
-  pages   = {062604},
-  year    = {2025}
-}
-
-@misc{litinski2019magic,
-  author       = {Daniel Litinski},
-  title        = {Magic State Distillation: Not as Costly as You Think},
-  year         = {2019},
-  eprint       = {1905.06903},
-  archivePrefix= {arXiv},
-  primaryClass = {quant-ph}
-}
-
-@misc{stimrepo,
-  author       = {Craig Gidney and contributors},
-  title        = {Stim},
-  howpublished = {\url{https://github.com/quantumlib/Stim}},
-  note         = {GitHub repository}
-}
-
+% Primary sources verified on 2026-12-02 against publisher/arXiv records.
+% Existing citation keys retained where practical.
 
 @article{bravyi2005magic,
   author  = {Sergey Bravyi and Alexei Kitaev},
-  title   = {Universal quantum computation with ideal Clifford gates and noisy ancillas},
+  title   = {Universal quantum computation with ideal {Clifford} gates and noisy ancillas},
   journal = {Physical Review A},
   volume  = {71},
   number  = {2},
@@ -63,15 +12,35 @@
   doi     = {10.1103/PhysRevA.71.022316}
 }
 
-@misc{peres2022pbc,
-  author        = {Filipa C. R. Peres and Ernesto F. Galv{\~a}o},
-  title         = {Quantum circuit compilation and hybrid computation using Pauli-based computation},
-  year          = {2022},
-  eprint        = {2203.01789},
-  archivePrefix = {arXiv},
-  primaryClass  = {quant-ph}
+@article{peres2023pbc,
+  author  = {Filipa C. R. Peres and Ernesto F. Galv{\~a}o},
+  title   = {Quantum circuit compilation and hybrid computation using {Pauli}-based computation},
+  journal = {Quantum},
+  volume  = {7},
+  pages   = {1126},
+  year    = {2023},
+  doi     = {10.22331/q-2023-10-03-1126}
 }
 
+@article{peres2025reducing,
+  author  = {Filipa C. R. Peres and Ernesto F. Galv{\~a}o},
+  title   = {Reducing depth and measurement weights in {Pauli}-based computation},
+  journal = {Physical Review A},
+  volume  = {112},
+  pages   = {062604},
+  year    = {2025},
+  doi     = {10.1103/d3x5-cgky}
+}
+
+@article{litinski2019magic,
+  author  = {Daniel Litinski},
+  title   = {Magic State Distillation: Not as Costly as You Think},
+  journal = {Quantum},
+  volume  = {3},
+  pages   = {205},
+  year    = {2019},
+  doi     = {10.22331/q-2019-12-02-205}
+}
 
 @article{litinski2019game,
   author  = {Daniel Litinski},
@@ -83,7 +52,6 @@
   doi     = {10.22331/q-2019-03-05-128}
 }
 
-
 @article{daguerre2025codeswitch,
   author  = {Lucas Daguerre and Robin Blume-Kohout and Natalie C. Brown and David Hayes and Isaac H. Kim},
   title   = {Experimental Demonstration of High-Fidelity Logical Magic States from Code Switching},
@@ -91,6 +59,56 @@
   volume  = {15},
   pages   = {041008},
   year    = {2025},
-  doi     = {10.1103/dck4-x9c2},
-  note    = {arXiv:2506.14169}
+  doi     = {10.1103/dck4-x9c2}
+}
+
+@article{gidney2021stim,
+  author  = {Craig Gidney},
+  title   = {{Stim}: a fast stabilizer circuit simulator},
+  journal = {Quantum},
+  volume  = {5},
+  pages   = {497},
+  year    = {2021},
+  doi     = {10.22331/q-2021-07-06-497}
+}
+
+@misc{lightstim,
+  author        = {Xiang Fang and Ming Wang and Yue Wu and Sharanya Prabhu and Dean Tullsen and Narasinga Rao Miniskar and Frank Mueller and Travis Humble and Yufei Ding},
+  title         = {{LightStim}: A Framework for {QEC} Protocol Evaluation and Prototyping with Automated {DEM} Construction},
+  year          = {2026},
+  eprint        = {2604.21472},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  howpublished  = {arXiv:2604.21472},
+  url           = {https://arxiv.org/abs/2604.21472}
+}
+
+@misc{chase2026clifft,
+  author        = {Bradley A. Chase and Farrokh Labib},
+  title         = {{Clifft}: Fast Exact Simulation of Near-{Clifford} Quantum Circuits},
+  year          = {2026},
+  eprint        = {2604.27058},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  howpublished  = {arXiv:2604.27058},
+  url           = {https://arxiv.org/abs/2604.27058}
+}
+
+@misc{qiskit,
+  author        = {Ali Javadi-Abhari and Matthew Treinish and Kevin Krsulich and Christopher J. Wood and Jake Lishman and Julien Gacon and Simon Martiel and Paul D. Nation and Lev S. Bishop and Andrew W. Cross and Blake R. Johnson and Jay M. Gambetta},
+  title         = {Quantum computing with {Qiskit}},
+  year          = {2024},
+  eprint        = {2405.08810},
+  archivePrefix = {arXiv},
+  primaryClass  = {quant-ph},
+  howpublished  = {arXiv:2405.08810},
+  url           = {https://arxiv.org/abs/2405.08810}
+}
+
+@misc{projectrepository,
+  author = {Yongxiang Lyu and Sheng Chen and Zhuozi Xie},
+  title = {{Pauli-based QEC Simulation}: Code and archived experiments},
+  year = {2026},
+  howpublished = {\url{https://github.com/cream-sketch/Pauli-based-QEC-Simulation}},
+  note = {Source snapshot 302b378; Kingston study archive and results, December 2, 2026}
 }

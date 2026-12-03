@@ -1,0 +1,22 @@
+\begin{abstract}
+Magic-state injection supplies the non-Clifford operations required by
+fault-tolerant quantum computation, but a useful resource estimate must
+account for input quality, circuit noise, and rejected factory attempts.
+This project connects verified $T$-state injection to a Pauli-rotation
+implementation of 15-to-1 distillation. Clifford conjugation exposes
+fifteen rotations on a fifteen-wire circuit; restricting ten known-zero
+inputs produces an equivalent five-wire circuit while preserving the
+consumption of fifteen raw magic states per attempt. We compare the
+original and compressed endpoints using a routed physical model based
+on IBM Kingston calibrations and a composed distance-three encoded
+model driven by archived hardware preparation counts. In the physical
+simulation, compression raises plus-probe acceptance from 0.651\% to
+39.016\% and accepted-state fidelity from 84.49\% to 93.71\%, reducing
+expected raw-state consumption from 2,304.37 to 38.45 per accepted output.
+In the encoded model, acceptance increases from 0.636\% to 6.413\%,
+but output-state fidelity remains approximately 50\%, below the 74.72\%
+raw logical-state fidelity reconstructed from hardware counts. The
+results demonstrate substantial implementation and retry-cost savings
+under the studied models, while showing that these savings alone do
+not establish successful logical magic-state distillation.
+\end{abstract}

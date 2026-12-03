@@ -1,0 +1,58 @@
+\section{Implementation}
+\label{sec:implementation}
+
+The implementation separates circuit construction, calibration translation,
+and result analysis. Qiskit supplies Clifford and Pauli representations,
+small-circuit statevectors, and OpenQASM export. Qiskit Aer supports the
+earlier two-qubit injection experiments. Stim handles stabilizer checks
+and encoded Clifford benchmarks, while LightStim's Clifft backend samples
+the non-Clifford factory circuits. The separation allows the exact
+algebraic checks to run without reconstructing a large density matrix.
+
+The general compiler is reused by \texttt{kingston\_stages.py}, which
+constructs the three representations: the original factory, its
+uncompressed fifteen-wire PBC form, and the compressed five-wire endpoint.
+The intermediate representation keeps the quantum output available;
+the endpoint exports also contain the output analyzer used in the
+benchmark. The two noisy endpoint models are assembled from archived
+native schedules or recovered logical channels. Probe-only reference
+qubits and classical flag wires used by the simulator are bookkeeping
+resources, not additional factory positions in the reported circuit cost.
+
+A self-contained archive stores the calibration snapshot, hardware count
+histograms, routed operations, reference circuits, and recorded production
+results. The review entry point recomputes raw-state fidelity and output
+metrics from these records. Its optional sampling mode rebuilds the noisy
+circuits, checks them against the archived instructions, and runs fresh
+samples. The comparison allows only $10^{-14}$ absolute differences in
+physical single-qubit Pauli probabilities; operation order, targets, and
+other parameters must match. Distinct output files preserve the recorded
+production results and subsequent reruns rather than silently replacing
+one with the other.
+
+Correctness is checked at several levels. All 21 existing unit tests pass
+in an offline validation with the specified Qiskit, Aer, Runtime, and Stim
+versions. The compiler tests reconstruct
+small-circuit unitaries before and after simplification, modulo global
+phase. The final factory verifies each of its fifteen propagated parity
+axes on every one of the $2^{15}=32{,}768$ computational-basis inputs.
+The restriction to five wires then follows from the fixed-zero inputs and
+is checked against the archived projected supports. Exported OpenQASM
+programs are compared with their reference versions. The earlier
+\texttt{distillation\_15to1.py} module supplies stabilizer algebra and the
+analytic error model: its underconstrained state-preparation helper is
+not used as evidence for complete logical-state preparation or as the
+encoder of the final Kingston factory. An additional deterministic
+enumeration of all $2^{15}$ independent raw phase-error patterns checks
+the exact acceptance and conditional-error formulas. It rejects every
+weight-one and weight-two error pattern and counts 35 undetected
+weight-three logical errors, explaining the leading cubic term.
+
+Finally, a plus-state probe and a Bell-reference probe characterize
+different aspects of each factory. The former reports the accepted
+output-state overlap with $T^\dagger|+\rangle$. The latter reconstructs
+subnormalized acceptance and rejection Pauli-transfer matrices, whose
+sum preserves trace. Acceptance can depend on the input, so retaining the
+acceptance branch as a trace-decreasing map is necessary; a normalized
+conditional output cannot generally be treated as an ordinary linear,
+trace-preserving gate channel.

@@ -1,0 +1,154 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Injection correctness and resource errors}
+
+The ideal injection check gives fidelity 1.00000000 on both corrected
+measurement branches for all six input states. Under the phase-error
+model of Eq.~\eqref{eq:rawmodel}, a pure input with $z=\langle Z\rangle$
+has output infidelity
+\begin{equation}
+ 1-F=p(1-z^2)=4p|a|^2|b|^2,
+ \label{eq:injection-error}
+\end{equation}
+where $|\psi\rangle=a|0\rangle+b|1\rangle$.
+Table~\ref{tab:injection} confirms this dependence: computational-basis
+states are unchanged, equatorial states lose fidelity $p$, and the two
+random states lie between these limits. The two measurement branches
+have the same resource-error effect, so the injection outcome alone
+does not identify a faulty magic state.
+
+\begin{table}[t]
+ \centering
+ \small
+ \caption{Initial injection benchmark: output infidelity $1-F$ in percent.
+ Ancilla-only processing uses ideal surrounding operations. Manila columns
+ add the saved fake-backend operation/readout model. Both ideal branches
+ at $p=0$ have fidelity one for every input. Numerical zeros are rounded.}
+ \label{tab:injection}
+ \setlength{\tabcolsep}{3.2pt}
+ \begin{tabular}{lrrr}
+ \toprule
+ Input & \shortstack{Ancilla only\\$p=0.01$} &
+ \shortstack{Manila\\$p=0$} & \shortstack{Manila\\$p=0.01$} \\
+ \midrule
+ $|0\rangle$ & 0 & 0.3662 & 0.3662 \\
+ $|1\rangle$ & 0 & 0.6208 & 0.6208 \\
+ $|+\rangle,|-\rangle$ & 1.0000 & 2.0413 & 3.0005 \\
+ Random 10 & 0.7422 & 1.5842 & 2.2960 \\
+ Random 11 & 0.9716 & 2.0176 & 2.9496 \\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+The Manila snapshot adds a nonzero error even with an ideal resource:
+for $|+\rangle$, infidelity increases from zero to 2.0413\%, and becomes
+3.0005\% at $p=0.01$. This supports treating resource quality and
+operation noise separately. These are simulated physical-level results,
+including state-preparation and readout effects; they do not estimate
+the Kingston logical factory's error rate.
+
+\subsection{Compilation and factory yield}
+
+The stage-verification log reports successful checks of all $2^{15}=32,768$ encoder input words and all 15 projected rotation axes. Restricting the program to its active wires reduces the working width from 15 to five. The rotation supports have weights $\{1:4,3:10,5:1\}$: four single-wire resource preparations, ten three-wire rotations, and one five-wire rotation. Folding the four single-wire rotations into preparation leaves 11 dynamic injection locations, while preserving the demand for 15 raw resources. The accepted-check count falls from 14 to four.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.96\textwidth]{figures/fig_factory_performance.pdf}
+ \caption{Full-size factory simulations with plus-state inputs. (a) Acceptance on a logarithmic scale with Wilson 95\% intervals. (b) Accepted-state fidelity $F_+$ to $T^\dagger|+\rangle$. The dashed reference applies only to the encoded model and is the measured raw resource fidelity relative to its own ideal $T|+\rangle$ state. Factory-fidelity error bars are not inferred from the stored means.}
+ \label{fig:factory-performance}
+\end{figure*}
+
+\begin{table*}[t]
+ \centering
+ \small
+ \caption{Full-size simulated factory results. Plus and Bell are separate runs with the same attempt count per model/design. $F_+$ is a conditional state fidelity; $\overline F_{\rm acc}$ is the acceptance-weighted average gate fidelity from the Bell probe. Percentages are rounded only for display.}
+ \label{tab:factory-results}
+ \setlength{\tabcolsep}{4pt}
+ \begin{tabular}{llrrrrrrr}
+ \toprule
+ & & & \multicolumn{3}{c}{Plus-state probe} & \multicolumn{3}{c}{Bell-pair probe} \\
+ \cmidrule(lr){4-6}\cmidrule(lr){7-9}
+ Model & Design & Attempts & Accepted & $p_{\rm acc}$ (\%) & $F_+$ (\%) & Accepted & $p_{\rm acc}$ (\%) & $\overline F_{\rm acc}$ (\%) \\
+ \midrule
+ Physical & Original & 320,000 & 2,083 & 0.651 & 84.49 & 2,037 & 0.637 & 88.38 \\
+ Physical & Compressed & 160,000 & 62,426 & 39.016 & 93.71 & 62,785 & 39.241 & 92.31 \\
+ Encoded & Original & 300,000 & 1,908 & 0.636 & 48.51 & 1,877 & 0.626 & 65.67 \\
+ Encoded & Compressed & 300,000 & 19,238 & 6.413 & 50.63 & 18,763 & 6.254 & 54.99 \\
+ \bottomrule
+ \end{tabular}
+\end{table*}
+
+Table~\ref{tab:factory-results} and Fig.~\ref{fig:factory-performance} show that compression increases physical plus-input acceptance from 0.651\% to 39.016\%, a factor of $59.94$, while accepted-state fidelity rises from 84.49\% to 93.71\%. The Bell-probe average gate fidelity also rises, from 88.38\% to 92.31\%. Fewer routed gates, idle exposures, and check locations accompany this improvement; the data do not isolate a separate contribution from each mechanism.
+
+For the encoded model, compression increases plus-input acceptance by $10.08\times$, from 0.636\% to 6.413\%, but the output-state fidelities remain 48.51\% and 50.63\%. Both are below the 74.72\% raw-resource fidelity. Moreover, the Bell-probe metric declines from 65.67\% to 54.99\%. Thus the encoded result establishes a yield benefit under the modeled channels, but does not demonstrate useful magic-state purification. The small plus-state change is insufficient to establish improved general input performance. The physical and encoded abstractions also use different resource preparations and noise representations, so their absolute fidelities do not constitute a controlled comparison of unencoded computation against full fault-tolerant QEC.
+
+\begin{table*}[t]
+ \centering
+ \small
+ \caption{Expected resources per accepted plus-state output. Physical timing is the serial schedule time to the herald. Encoded source preparations divide raw-state demand by the measured pooled yield of 75.6\%. A dash indicates that a physical CZ/time estimate is not assigned to the abstract encoded factory.}
+ \label{tab:resource-costs}
+ \setlength{\tabcolsep}{5pt}
+ \begin{tabular}{llrrrrr}
+ \toprule
+ Model & Design & Attempts & Raw states & Native CZs & Serial time (ms) & Source preparations \\
+ \midrule
+ Physical & Original & 153.62 & 2,304.37 & 61,142.58 & 9.9936 & -- \\
+ Physical & Compressed & 2.56 & 38.45 & 353.70 & 0.1009 & -- \\
+ Encoded & Original & 157.23 & 2,358.49 & -- & -- & 3,119.70 \\
+ Encoded & Compressed & 15.59 & 233.91 & -- & -- & 309.41 \\
+ \bottomrule
+ \end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.96\textwidth]{figures/fig_logical_primitives.pdf}
+ \caption{Fresh distance-three primitive estimates, with $10^6$ shots per operation. Error bars are the stored exact 95\% binomial intervals, scaled for average gate infidelity in (a). Preparation/measurement error probabilities in (b) use a different operational definition. These fresh estimates are used in the sensitivity run, while the primary full-size factories use archived channels.}
+ \label{fig:logical-primitives}
+\end{figure*}
+
+\subsection{Encoded input-quality limit}
+
+The encoded factory uses the observed source quality through the
+independent twirled model $p=1-F_{\rm raw}=0.2527866$. This exceeds the
+ideal 15-to-1 improvement threshold $p_*\simeq0.14148$ in
+Eq.~\eqref{eq:distillation}. As a separate analytical reference,
+substituting this input into the exact formula gives acceptance
+6.5848\% and output fidelity 55.1430\%, even with perfect surrounding
+operations. These values are not hardware observations or additional
+noisy-factory samples. They explain why this input quality does not
+support purification by the studied protocol under the assumed
+independent phase-error model.
+
+The contrast with the low-error regime is substantial: at $p=0.01$,
+the exact formula gives acceptance 86.0090\% and output error
+$3.6088\times10^{-5}$. Direct enumeration of all 32,768 resource-error
+patterns agrees with both analytical evaluations to within $10^{-12}$.
+The approximation $35p^3$ is appropriate only in the small-$p$ regime;
+extrapolating it to the measured source would obscure the input-quality
+limit. The full encoded simulations additionally include imperfect
+Clifford primitives and SPAM, and give output fidelities near 50\%.
+
+\subsection{Acceptance-adjusted resource costs}
+
+For independent repeated attempts, the expected cost per accepted output is
+\begin{equation}
+ N_{\rm att}=\frac1{p_{\rm acc}},\qquad
+ N_{\rm raw}=\frac{15}{p_{\rm acc}},\qquad
+ C_{\rm acc}=\frac{C_{\rm attempt}}{p_{\rm acc}}.
+ \label{eq:expected-cost}
+\end{equation}
+Table~\ref{tab:resource-costs} uses plus-probe acceptance. Physical native-CZ cost decreases from 61,142.58 to 353.70 gates per accepted output, a $172.87\times$ reduction. Scheduled serial time to the herald decreases from 9.9936 to 0.1009~ms, a $99.00\times$ reduction. These figures combine lower per-attempt cost with improved acceptance; they are modeled schedule costs, not measured simulator speedups. Per-attempt times are 65.052 and $39.384\,\mu$s, excluding the final output analyzer.
+
+
+Encoded raw-state demand decreases from 2,358.49 to 233.91 per accepted output; the corresponding source-preparation estimates decrease from 3,119.70 to 309.41. These are costs of acceptance, not costs of meeting a target output fidelity. In particular, the inexpensive accepted encoded outputs still have low fidelity. Correlated source failures, transport, additional control latency, and a complete encoded-factory layout are outside this estimate.
+
+\subsection{Primitive errors and channel diagnostics}
+
+
+The fresh primitive results in Fig.~\ref{fig:logical-primitives} identify substantial preparation and two-qubit costs. Decoded CNOT average infidelity is 3.34592\%, compared with 0.64607\% for S and 0.15427\% for the idle reference. Preparation errors are 5.2203\% in $Z$ and 3.7941\% in $X$; measurement assignment errors are 0.3599\% and 0.2854\%. H yields four decoded errors in one million samples, corresponding to $2.67\times10^{-6}$ average infidelity with a 95\% interval $[7.27\times10^{-7},6.83\times10^{-6}]$. This is a finite-sample estimate, not a zero-error claim. No-syndrome fractions are separate diagnostics; for example, CNOT's 0.719609 no-syndrome fraction is not its fidelity.
+
+The standalone physical T-injection Bell probe gives a residual average gate fidelity of 99.6366\% from 4,096 shots. Its twirled residual has $p_I=0.994549$ and $p_Z=0.005451$, with negligible $p_X,p_Y$. The untwirled transfer matrix also contains $XY/YX$ entries of approximately $\pm0.00295$. This diagnostic uses an explicit thermal channel and a trace-preserving Choi correction, whereas the factory uses twirled thermal noise. Its high fidelity therefore cannot be substituted for complete-factory performance.
+
+Finally, the 4,096-attempt sensitivity runs retain only 24--32 samples for the original factories. Their conditional-fidelity variation is consequently poorly resolved. Updating the logical channels leaves physical results unchanged and preserves the qualitative encoded outcome: better yield after compression, without purification of the measured raw logical resource. These checks support reproducibility and highlight candidate noise bottlenecks, but do not establish a threshold or scalable fault-tolerant advantage.

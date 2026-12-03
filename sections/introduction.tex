@@ -1,0 +1,62 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Quantum error correction protects encoded information, but universal
+computation also requires operations outside the Clifford gate set.
+For Clifford+$T$ circuits, a prepared magic state can provide the
+non-Clifford resource, and a measurement with classical feed-forward
+can consume it to implement a $T$ gate. Distillation improves resource
+quality only when its assumptions about input errors and the surrounding
+operations are satisfied~\cite{bravyi2005magic}. Consequently, counting
+the $T$ gates in a circuit is only the starting point of a resource
+estimate: the probability of obtaining an acceptable output and the
+quality of that output also matter.
+
+Pauli-based computation motivates separating Clifford transformations
+from non-Clifford resources~\cite{peres2023pbc}. This project uses that
+viewpoint to connect a small, directly verifiable injection primitive
+with a larger distillation study. Its initial proposal emphasized
+injection correctness and ideal resource estimation. The completed
+study adds an explicit comparison between a fifteen-wire factory and
+its five-wire Pauli-rotation representation, together with calibrated
+physical and composed encoded noise models. The five-wire construction
+is an established representation of 15-to-1 distillation~\cite{litinski2019magic};
+the purpose here is to implement its derivation, verify its assumptions,
+and evaluate its consequences for the supplied experiment.
+
+We address three questions. First, does the injected operation reproduce
+the desired $T$ gate on both measurement branches, and how does an
+imperfect resource affect the data? Second, which resources actually
+decrease when fixed input wires are removed from the factory? Third,
+does the resulting improvement in factory yield also produce a more
+accurate logical resource? These questions require separate measures
+of acceptance, state fidelity, channel fidelity, and cost. A factory
+that accepts more frequently can still produce states unsuitable for
+the intended computation.
+
+The project makes the following implementation and evaluation contributions:
+\begin{itemize}
+\item A verified injection primitive and a Clifford-conjugation pass
+that expose the factory's fifteen Pauli rotations. An exhaustive parity
+check validates all fifteen axes on all $2^{15}$ basis inputs before
+the fixed-zero restriction is applied.
+\item A comparison of original and compressed factories at two
+explicit abstraction levels: a routed physical circuit with scheduled
+idle noise, and a composition of recovered distance-three primitive
+channels with independent, twirled raw logical resources.
+\item Resource estimates that include rejected attempts, accompanied
+by distinct plus-state and Bell-reference diagnostics. These show
+large reductions in cost per accepted output, while identifying the
+input-quality and noise limitations of the encoded experiment.
+\end{itemize}
+
+All project-specific numerical results are drawn from, or recomputed
+from, the archived source snapshot~\cite{projectrepository}. Hardware
+count histograms support the raw logical-state estimate; complete
+factory performance is obtained in simulation. The study evaluates
+one recorded layout and calibration snapshot rather than claiming a
+hardware demonstration of a full fault-tolerant factory or a universal
+advantage of compression under arbitrary noise.
+The final evaluation focuses on one-round factory performance and
+acceptance-adjusted cost; systematic multi-round sweeps over algorithmic
+$T$ count, target fidelity, and factory parallelism remain future work.

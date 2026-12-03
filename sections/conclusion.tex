@@ -1,0 +1,31 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+This project connects $T$-state injection, Pauli-rotation compilation,
+and acceptance-dependent resource estimation in a reproducible 15-to-1
+distillation study. The injection gadget implements the intended $T$
+operation on both corrected branches. For the final factory, Clifford
+conjugation and the ten known-zero inputs justify a reduction from
+fifteen to five working wires. The factory still consumes fifteen raw
+magic states per attempt; its savings arise from the smaller circuit,
+fewer routed operations, and higher simulated acceptance.
+
+Under the archived Kingston physical model, the reduced factory attains
+39.016\% acceptance and 93.71\% accepted $T^\dagger$-state fidelity,
+with about 59.9 times fewer raw resources per accepted output. The
+encoded model also improves yield, by about 10.1 times, but its output
+fidelity remains below the measured raw logical resource. The ideal
+independent-error model already places that input beyond the 15-to-1
+improvement threshold; imperfect encoded primitives impose further
+limitations. Higher acceptance therefore cannot be interpreted as
+successful logical purification.
+
+The most useful next steps are to improve and remeasure the logical
+input source, include noisy repeated syndrome extraction and scheduling
+in the encoded factory, and evaluate both endpoints and the intermediate
+PBC circuit across additional layouts and calibration snapshots.
+Larger independent samples and direct variance estimates would support
+stronger fidelity comparisons. A future estimator should optimize the
+cost of outputs meeting an explicit fidelity target, including source
+yield and factory parallelism, using the present verified pipeline as
+its starting point.

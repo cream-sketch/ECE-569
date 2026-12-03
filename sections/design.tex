@@ -1,0 +1,149 @@
+\section{Design}
+\label{sec:design}
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.96\textwidth]{fig_method.pdf}
+ \caption{The verified execution primitive and factory transformation. (a) A raw
+ $T|+\rangle$ resource implements $T$ on the data after the conditional $S$
+ correction. (b) Clifford conjugation exposes fifteen Pauli rotations; removing
+ their factors on ten fixed-zero inputs reduces working width. All three
+ representations retain fifteen raw resources per attempt. The noisy study
+ compares the two endpoints, whose implementation noise need not be equivalent.}
+ \label{fig:method}
+\end{figure*}
+
+\subsection{Magic-state injection}
+
+Figure~\ref{fig:method} summarizes the design.
+We use $T=\operatorname{diag}(1,e^{i\pi/4})$ and the resource state
+$|T\rangle=T|+\rangle$. The injection gadget applies a CNOT from the data
+qubit to this resource, measures the resource in the $Z$ basis, and applies
+$S$ to the data when the outcome is one. Its uncorrected branch operators are
+\begin{equation}
+ K_0=\frac{T}{\sqrt{2}},\qquad
+ K_1=\frac{e^{i\pi/4}T^\dagger}{\sqrt{2}}.
+\end{equation}
+Because $ST^\dagger=T$, both corrected branches implement the intended gate
+up to an irrelevant global phase. Preparing $|T\rangle$ with an ideal $T$
+gate is a simulation reference; the non-Clifford resource remains a cost
+of the construction.
+
+The initial noise experiment replaces the resource by
+\begin{equation}
+ \rho_T(p)=(1-p)|T\rangle\langle T|
+           +p Z|T\rangle\langle T|Z.
+ \label{eq:rawmodel}
+\end{equation}
+With ideal Clifford operations and readout, the resource phase flip becomes
+a data phase flip after injection. The output is therefore
+$(1-p)T\rho T^\dagger+pZT\rho T^\dagger Z$.
+Its fidelity on an equatorial pure input is $1-p$, whereas a computational
+basis input is unchanged. These tests establish both the feed-forward rule
+and the meaning of the raw-state error parameter before introducing device
+noise.
+
+\subsection{Pauli compilation and the five-wire factory}
+
+The compiler represents a Clifford+$T$ circuit as an ordered sequence of
+Pauli rotations followed by a final Clifford:
+\begin{equation}
+ U \simeq C_{\mathrm{final}}R_{P_m}(\theta_m)\cdots
+ R_{P_1}(\theta_1),\quad
+ R_P(\theta)=e^{-i\theta P/2},
+ \label{eq:pbc}
+\end{equation}
+where $\simeq$ allows a global phase. While scanning the circuit in time
+order, the implementation accumulates its Clifford operations in $C$.
+A $T$ or $T^\dagger$ on wire $q$ contributes the propagated axis
+$P=C^\dagger Z_q C$ and angle $\theta=\pm\pi/4$.
+Adjacent rotations with the same signed axis are combined. When their angle
+becomes a multiple of $\pi/2$, that Clifford rotation is absorbed into the
+remaining Clifford, with subsequent axes conjugated accordingly. This is
+a local algebraic simplification, rather than a claim of globally optimal
+$T$ synthesis.
+
+For the final benchmark, a 34-CNOT encoder $E$ is followed by fifteen
+injected $T$ gates and its inverse. The resulting unitary
+$E^\dagger T^{\otimes15}E$ compiles into fifteen commuting $Z$-type rotations;
+the final Clifford is the identity. The active input wires are
+$\{0,1,3,7,14\}$, denoted $A,B,C,D,L$. The first four are prepared in
+$|+\rangle$, while $L$ is the input/output port. The other ten wires start
+in $|0\rangle$. Each compiled rotation contains only $Z$ and identity, so
+these fixed wires remain $+1$ eigenstates of their $Z$ factors. Restricting
+the rotations to that input subspace removes the ten wires exactly.
+This equivalence depends on the initialization and does not assert that
+arbitrary noise on the full and reduced circuits is equivalent.
+
+The reduced axes have weights $1,3,5$ with multiplicities $4,10,1$.
+The four weight-one rotations prepare four raw magic states directly on
+$A,B,C,D$. Each remaining rotation computes its $Z$ parity into a pivot
+using CNOTs, performs one injection, and uncomputes the parity. A reusable
+ancilla supplies these eleven injections. Thus the reduction is from
+fifteen to five working wires, or sixteen to six positions including the
+injection ancilla, while both endpoints consume fifteen raw states per
+attempt. The original endpoint checks four $X$ outputs and ten $Z$
+outputs; the compressed endpoint retains only the four $X$ checks.
+Acceptance requires all retained check bits to be zero. In the ideal
+accepted branch, the output port implements $T^\dagger$; on a plus input
+its target is $T^\dagger|+\rangle$. The different phases of the raw resource
+and factory output are retained in the fidelity analysis.
+
+\subsection{Ideal distillation and resource accounting}
+
+For fifteen independent resources of the form in Eq.~\eqref{eq:rawmodel},
+with ideal surrounding operations, let $x=1-2p$. The baseline acceptance
+and conditional output error are~\cite{bravyi2005magic}
+\begin{align}
+ A(p)&=\frac{1+15x^8}{16},\\
+ p_{\mathrm{out}}(p)&=
+ \frac{1-15x^7+15x^8-x^{15}}{2(1+15x^8)}.
+ \label{eq:distillation}
+\end{align}
+The small-error expansion is $p_{\mathrm{out}}=35p^3+O(p^4)$.
+The nontrivial break-even point is $p\simeq0.14148$; the cubic
+approximation is not used at the substantially noisier measured input.
+For a factory with measured or simulated acceptance $a$, the expected
+attempts and raw-state consumption for $N$ accepted outputs are $N/a$ and
+$15N/a$. These are costs per accepted output, not guarantees of a specified
+output fidelity. The physical resource calculation additionally uses the
+archived routed CZ count and time until the herald is available. It models
+one serial factory; it does not include a parallel scheduling policy or
+costs of an entire fault-tolerant computer.
+
+\subsection{Physical and encoded noise models}
+
+The physical model replays archived Kingston-native gate schedules and
+adds calibration-derived gate, reset, readout, and idle errors. For a
+waiting or gate duration $\tau$, define
+\begin{equation}
+ a_\tau=e^{-\tau/\min(T_2,2T_1)},\qquad
+ b_\tau=e^{-\tau/T_1}.
+\end{equation}
+The factory uses the Pauli-twirled thermal channel with
+$p_X=p_Y=(1-b_\tau)/4$ and
+$p_Z=(1-2a_\tau+b_\tau)/4$. A nonnegative residual depolarizing component
+is added to match calibrated average gate infidelity when thermal
+relaxation alone is insufficient. This avoids counting the same
+relaxation contribution twice. Readout uses asymmetric assignment errors;
+reset uses the per-qubit reset-error entry, with a median fallback.
+Per-wire clocks enforce gate dependencies, measurement availability for
+conditional $S$, and waiting until the acceptance herald is known.
+Virtual $Z$ rotations and reset have zero modeled duration, and no
+additional classical-controller latency is inserted.
+
+The encoded model first benchmarks nine-data-qubit, distance-three
+surface-code patches under the same calibration. Gate and preparation
+benchmarks use ideal final stabilizer measurements and deterministic
+minimum-weight recovery to map physical faults to a logical Pauli label.
+Readout benchmarks infer the available syndrome from noisy destructive
+measurements. Separate estimates describe preparation and readout, while
+one- and two-qubit Pauli channels describe the recovered
+Clifford primitives. The factory composes these channels and uses
+Eq.~\eqref{eq:rawmodel} with $p=1-F_{\mathrm{raw}}$ for independent logical
+magic-state inputs. Conditional-$S$ noise is applied only on the branch
+that uses the correction. This abstraction includes routing and idle
+costs inside the primitive benchmarks; it does not simulate a globally
+scheduled, repeatedly corrected encoded factory or preserve correlations
+between distinct primitives and raw-state sources.
+

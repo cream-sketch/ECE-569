@@ -1,0 +1,51 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Evidence, environment, and execution}
+
+The initial injection validation uses Qiskit~2.6.2, Aer~0.18.2, and IBM
+Runtime~0.52.0. Inputs are $|0\rangle$, $|1\rangle$, $|+\rangle$,
+$|-\rangle$, and two Qiskit random statevectors generated with seeds 10
+and 11. The ideal branch check uses 128 shots and the density-matrix
+experiments use 4,096 shots, both with simulator seed 42. A separate
+\texttt{FakeManilaV2} snapshot adds simulated physical operation and
+readout noise. This early benchmark is separate from the Kingston study.
+
+The evaluation uses the committed Kingston study archive, its routed circuits and calibration snapshot, and the completed result files dated December~2, 2026. The results README records Python~3.12.14. The requirements specify Qiskit~2.6.2, Stim~1.16.0, Clifft~0.7.0, and a fixed LightStim revision; NumPy and SciPy are constrained by version ranges. The calibration snapshot identifies \texttt{ibm\_kingston} and an update time of 07:53:59~UTC on December~2. These are recorded experiment conditions, rather than a claim about the current device calibration.
+
+The hardware-derived input is a one-round, distance-three logical magic state. The archived IBM register histograms contain 1,000 shots in each of the $X$, $Y$, and $Z$ bases. Postselection retains 740, 715, and 813 shots, giving a pooled preparation yield of $y=0.756$ and a raw-state fidelity of $F_{\rm raw}=0.7472134$ relative to $T|+\rangle$. The implemented postselection requires the two designated register bits 4 and 7 to be zero, and reconstructs
+\begin{equation}
+ F_{\rm raw}=\frac12+\frac{\langle X_L\rangle+\langle Y_L\rangle}{\sqrt8}.
+\end{equation}
+This estimate includes preparation/readout effects; no readout mitigation is applied. All factory-output results below are simulations using the saved calibration and circuits. The hardware counts characterize the input resource; they do not constitute a hardware execution of the complete factory.
+
+We compare the original 15-wire factory with the compressed five-wire factory under two noise abstractions: a routed physical implementation and a composition of decoded distance-three logical channels. The intermediate, uncompressed PBC circuit is included in ideal verification, but the noisy comparison uses the two endpoints. Every attempt consumes 15 raw magic states. Including the reusable injection ancilla, the endpoints use 16 and six circuit wires, respectively. The native physical schedules contain 398 versus 138 CZ gates; the corresponding circuit-level CNOT counts are 83 versus 59. These are different counting levels.
+
+The full-size physical runs use 320,000 attempts per probe for the original circuit and 160,000 for the compressed circuit. Both encoded circuits use 300,000 attempts per probe. Plus/Bell seeds are 573/574 and 583/584 for the original/compressed physical circuits, and 908/909 and 910/911 for the encoded circuits. The committed full-run log reproduces the archived counts with those same seeds. This verifies replay consistency, rather than providing independent repetitions.
+
+\subsection{Probes and reported metrics}
+
+Each endpoint is evaluated with a $|+\rangle$ input and a Bell-pair probe. For either probe, acceptance is
+\begin{equation}
+ p_{\rm acc}=N_{\rm acc}/N_{\rm attempts}.
+\end{equation}
+The plus-state experiment measures the accepted output's Bloch vector and its overlap with the factory's ideal $T^\dagger|+\rangle$ target,
+\begin{equation}
+ F_+=\frac12+\frac{\langle X\rangle-\langle Y\rangle}{\sqrt8}.
+ \label{eq:state-fidelity}
+\end{equation}
+The opposite phase convention of the raw $T|+\rangle$ resource is accounted for in the factory target; both are Clifford-equivalent magic resources.
+
+For the Bell probe, the accept and reject branches yield subnormalized Pauli transfer matrices, $A$ and $B$. The trace-preservation check applies to $A+B$, and $A_{00}$ is the average acceptance probability. With $R_{T^\dagger}$ denoting the ideal transfer matrix, the reported channel metric is
+\begin{equation}
+ \overline F_{\rm acc}
+ =\frac{\operatorname{Tr}(R_{T^\dagger}^{\mathsf T}A)+2A_{00}}
+ {6A_{00}}.
+ \label{eq:accepted-channel-fidelity}
+\end{equation}
+This is an acceptance-weighted average gate fidelity. It is distinct from both a Bell-state overlap and the single-input state fidelity $F_+$.
+
+The logical-primitive benchmark uses $10^6$ shots per operation and seeds 412--419 for H, S, CNOT, idle, preparation in $Z/X$, and measurement in $Z/X$. For a decoded Pauli channel on dimension $d$, the average gate infidelity is $d(1-p_I)/(d+1)$; preparation and measurement instead report incorrect-state or assignment probabilities. The idle reference window is $2.18\,\mu$s. Gate and preparation benchmarks use ideal final stabilizer measurements and deterministic minimum-weight recovery. Measurement benchmarks instead infer the available syndrome from noisy destructive readout.
+
+Primitive confidence intervals are the stored exact binomial 95\% intervals, scaled by $d/(d+1)$ where appropriate. Factory acceptance intervals are Wilson 95\% intervals derived from counts. We do not infer factory-fidelity error bars from accepted counts alone because the committed production records do not retain the needed per-shot second moments. The primary factory results use the archived primitive channels. A separate 4,096-attempt sensitivity run substitutes the fresh primitive estimates; the two datasets are not combined.
+

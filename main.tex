@@ -1,113 +1,48 @@
-\documentclass[10pt]{article}
-\usepackage[letterpaper,margin=0.62in]{geometry}
+\documentclass[10pt,twocolumn]{article}
+\usepackage[letterpaper,top=0.70in,bottom=0.73in,left=0.70in,right=0.70in,columnsep=0.25in]{geometry}
+\usepackage{amsmath}
 \usepackage{newtxtext,newtxmath}
 \usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs,array,tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
 \usepackage{enumitem}
-\usepackage{booktabs}
+\usepackage{placeins}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\usepackage{titlesec}
-
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{2.3pt}
-\setlist[itemize]{leftmargin=1.1em,itemsep=0pt,topsep=1pt}
-\setlist[enumerate]{leftmargin=1.35em,itemsep=0pt,topsep=1pt}
-\titleformat{\section}{\bfseries\large}{}{0pt}{}[\vspace{-2pt}\titlerule]
-\titlespacing*{\section}{0pt}{4pt}{2pt}
-
-\title{\vspace{-1.35cm}\textbf{Logical T-State Injection and Resource Estimation}\\
-\large QEC Simulation-(3) Pauli-Based Computation}
-\author{Yongxiang Lyu \qquad Sheng Chen \qquad Zhuozi Xie}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{1pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist[itemize]{leftmargin=1.2em,itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\dblfloatpagefraction}{0.8}
+\graphicspath{{figures/}}
+\hypersetup{pdftitle={Logical T-State Injection and Resource Estimation: A Pauli-Based 15-to-1 Distillation Study},pdfauthor={Yongxiang Lyu, Sheng Chen, Zhuozi Xie}}
+\title{\vspace{-1.5em}\textbf{Logical T-State Injection and Resource Estimation}\\[0.25em]
+\large A Pauli-Based 15-to-1 Distillation Study}
+\author{Yongxiang Lyu \qquad Sheng Chen \qquad Zhuozi Xie\\[0.25em]
+\small CSC/ECE 569 Quantum Computing --- Final Report}
 \date{}
-
 \begin{document}
+\raggedbottom
 \maketitle
-\vspace{-1.1em}
-
-\textbf{Course:} CSC/ECE 569 Quantum Computing \hfill
-\textbf{Repository:} \href{https://github.com/cream-sketch/ECE-569}{github.com/cream-sketch/ECE-569}
-
-\section{Motivation and Problem Definition}
-
-Pauli-based computation (PBC) separates the easy and hard parts of fault-tolerant quantum computation. Clifford operations and Pauli measurements remain in the stabilizer domain and can be simulated efficiently by tools such as Stim/LightStim, while the non-Clifford content of a Clifford+T circuit appears as T-type magic-state resources~\cite{gidney2021stim,peres2022pbc}. Once these T resources are exposed, the practical problem is how to \emph{supply and consume them fault tolerantly}.
-
-This project focuses on two concrete questions:
-\begin{enumerate}
-\item \textbf{Logical T-state preparation/injection:} how can a prepared magic state be consumed through a Clifford-and-measurement gadget to realize a logical T gate?
-\item \textbf{Magic-state resource estimation:} given T-count/T-depth and a target logical error, how many distillation rounds, raw states, and potentially parallel factories are required?
-\end{enumerate}
-The first establishes the execution primitive; the second quantifies its cost. We do not attempt a complete PBC compiler or full surface-code architecture.
-
-\section{Problem 1: From a Magic State to a Logical T Gate}
-
-The T gate is $T=\mathrm{diag}(1,e^{i\pi/4})$, with magic state
-\[
-|T\rangle=T|+\rangle=\frac{|0\rangle+e^{i\pi/4}|1\rangle}{\sqrt{2}}.
-\]
-An ideal $|T\rangle$ can be generated using an ideal T gate for verification, but this is only a reference model. In a fault-tolerant implementation, the non-stabilizer resource must be prepared independently and injected into the data path.
-
-We will implement a standard T-injection gadget:
-\begin{enumerate}
-\item prepare an ancilla in $|T\rangle$;
-\item apply $\mathrm{CNOT}(\mathrm{data}\rightarrow\mathrm{ancilla})$;
-\item measure the ancilla in the Z basis;
-\item for outcome 1, apply an S correction to the data qubit.
-\end{enumerate}
-For outcome 0, the data becomes $T|\psi\rangle$. For outcome 1, the uncorrected branch is $T^\dagger|\psi\rangle$ up to global phase, and the Clifford S correction yields $T|\psi\rangle$. Thus, once the magic state is available, the online operation uses only Clifford gates, measurement, and classical feed-forward~\cite{bravyi2005magic}.
-
-\textbf{Why preparation matters.} The difficult part is obtaining a sufficiently accurate logical magic state. The conventional route is magic-state distillation. A complementary route is code switching. Daguerre \emph{et al.} experimentally prepared a high-fidelity logical magic state by switching from a 15-qubit quantum Reed--Muller code to the 7-qubit Steane code~\cite{daguerre2025codeswitch}. We will not reproduce that code-switching experiment; instead, it motivates treating state preparation as an independent subsystem whose output feeds the same injection primitive.
-
-\textbf{Experiment A -- Injection correctness.} Using Qiskit/statevector simulation, we will compare a direct ideal T gate with the $|T\rangle$-injection gadget for $|0\rangle$, $|1\rangle$, $|+\rangle$, $|-\rangle$, and random one-qubit states. We will verify both measurement branches and report output-state fidelity. A small multi-T circuit will test composition. Stim/LightStim will model the surrounding Clifford/measurement/QEC structure rather than the non-stabilizer amplitudes of $|T\rangle$ itself.
-
-\section{Problem 2: Resource Estimation for Supplying T States}
-
-Once T resources are identified, the next question is their production cost. We will use \textbf{15-to-1 T-state distillation} as a baseline. For sufficiently small input error $p$,
-\[
-p_{\mathrm{out}}\approx 35p^3,\qquad p_{r+1}\approx 35p_r^3.
-\]
-Ignoring rejection/retry overhead in the first-order model, each round multiplies raw-state demand by 15:
-\[
-N_{\mathrm{raw/out}}\approx 15^r.
-\]
-Thus $p_{\mathrm{raw}}=10^{-2}$ gives approximately $3.5\times10^{-5}$ after one round; a second round suppresses the error much further but raises the idealized raw-state cost from 15 to 225 states per final T state.
-
-The estimator inputs will be T-count $N_T$, T-depth $D_T$ (or an equivalent consumption schedule), raw-state error $p_{\mathrm{raw}}$, and target error $p_{\mathrm{target}}$. An algorithm-level failure budget $\epsilon$ may define a first-order requirement such as $p_{\mathrm{target}}\leq\epsilon/N_T$. Outputs will include minimum distillation rounds, output error after each round, raw states per output, total raw states, and high-fidelity T states consumed.
-
-We will also add a simple throughput model. Litinski's surface-code analysis shows that magic-state factories create an important \textbf{space--time tradeoff}: additional parallel distillation hardware can supply T states faster, while fewer factories reduce qubit cost but may stall T-heavy computation~\cite{litinski2019game}. Under simple timing assumptions, the estimator will therefore report factory throughput or parallelism for selected T-depth/consumption-rate scenarios.
-
-\textbf{Experiment B -- Resource scaling.} We will sweep $N_T=10,50,100,500,1000$, representative raw-state errors such as $10^{-2}$ and $10^{-3}$, several target-error budgets, and selected T-depth scenarios. Plots will show (1) distillation rounds vs.\ target error, (2) raw states vs.\ T-count, (3) raw states vs.\ target fidelity, and (4) factory parallelism/latency vs.\ T-consumption rate.
-
-\section{Scope, Expected Outcome, and Timeline}
-
-The project starts after PBC or a Clifford+T analysis has exposed the T resources. We will not implement a complete PBC compiler, code-switching protocol, full lattice-surgery scheduler, or detailed physical magic-state factory.
-
-The expected workflow is:
-\[
-\text{T resource identified}\rightarrow
-\text{injection verified}\rightarrow
-\text{required fidelity specified}\rightarrow
-\text{resource cost estimated}.
-\]
-
-Minimum deliverables are: (1) T-state/injection code and correctness tests; (2) a 15-to-1 distillation estimator; (3) optional T-depth/factory-throughput estimates; (4) small Clifford+T examples; and (5) resource-scaling plots/tables.
-
-\begin{center}
-\small
-\begin{tabular}{@{}ll@{}}
-\toprule
-\textbf{Period} & \textbf{Planned Work} \\
-\midrule
-Week 1 & Review PBC, T injection, code switching, and 15-to-1 distillation \\
-Week 2 & Implement ideal/noisy $|T\rangle$ model and injection; verify both branches \\
-Week 3 & Test multi-T examples and surrounding Clifford/measurement simulation \\
-Week 4 & Implement distillation error and raw-state resource estimator \\
-Week 5 & Add T-depth/factory-throughput model and run scaling experiments \\
-Week 6 & Analyze results, generate plots, and prepare final report \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-{\small
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/design}
+\input{sections/implementation}
+\input{sections/experimental_setup}
+\input{sections/results}
+\FloatBarrier
+\input{sections/conclusion}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
-}
 \end{document}
