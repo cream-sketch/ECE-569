@@ -1,8 +1,6 @@
 # CSC/ECE 569 — Final Report
 
-## Logical T-State Injection and Resource Estimation
-
-**A Pauli-Based 15-to-1 Distillation Study**
+## Pauli-Based Computation for Magic-State Distillation: Circuit Compression and Resource Analysis
 
 **Authors:** Yongxiang Lyu, Sheng Chen, and Zhuozi Xie
 
